@@ -1,0 +1,135 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Language {
+  uz
+  en
+  ru
+}
+
+enum Status {
+  active
+  inactive
+}
+
+model Admins {
+  id           Int      @id @default(autoincrement())
+  first_name   String
+  last_name    String
+  phone_number String   @unique
+  is_admin     Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @default(now())
+}
+
+model Clients {
+  id           Int          @id @default(autoincrement())
+  first_name   String
+  last_name    String
+  phone_number String       @unique
+  language     Language     @default(uz)
+  otp          Int
+  otp_time     DateTime
+  apartments   Apartments[]
+  favorites    Favorites[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @default(now())
+}
+
+model Apartments {
+  id          Int         @id @default(autoincrement())
+  name        String
+  description String
+  field       String
+  rooms_count Int
+  floor       String
+  status      Status      @default(active)
+  price       Float
+  client_id   Int
+  client      Clients     @relation(fields: [client_id], references: [id])
+  category_id Int
+  category    Category    @relation(fields: [category_id], references: [id])
+  location    Location[]
+  images      Images[]
+  amenties    Amenties[]
+  favorites   Favorites[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @default(now())
+}
+
+model Images {
+  id           Int        @id @default(autoincrement())
+  image_url    String
+  is_main      Boolean    @default(false)
+  apartment_id Int
+  apartment    Apartments @relation(fields: [apartment_id], references: [id])
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @default(now())
+}
+
+model Category {
+  id        Int          @id @default(autoincrement())
+  name      String
+  apartment Apartments[]
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @default(now())
+}
+
+model Cities {
+  id        Int        @id @default(autoincrement())
+  name      String
+  district  District[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @default(now())
+}
+
+model District {
+  id        Int        @id @default(autoincrement())
+  name      String
+  city_id   Int
+  city      Cities     @relation(fields: [city_id], references: [id])
+  location  Location[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @default(now())
+}
+
+model Location {
+  id           Int        @id @default(autoincrement())
+  address      String
+  longitude    String
+  latitude     String
+  apartment_id Int        @unique
+  apartment    Apartments @relation(fields: [apartment_id], references: [id])
+  district_id  Int
+  district     District   @relation(fields: [district_id], references: [id])
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @default(now())
+}
+
+model Amenties {
+  id        Int          @id @default(autoincrement())
+  name      String
+  apartment Apartments[]
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @default(now())
+}
+
+model Favorites {
+  id           Int        @id @default(autoincrement())
+  apartment_id Int
+  apartment    Apartments @relation(fields: [apartment_id], references: [id])
+  client_id    Int
+  client       Clients    @relation(fields: [client_id], references: [id])
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @default(now())
+}
