@@ -10,7 +10,7 @@ CREATE TABLE "Admins" (
     "first_name" TEXT NOT NULL,
     "last_name" TEXT NOT NULL,
     "phone_number" TEXT NOT NULL,
-    "is_admin" BOOLEAN NOT NULL DEFAULT false,
+    "is_super_admin" BOOLEAN NOT NULL DEFAULT false,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
@@ -143,34 +143,37 @@ CREATE UNIQUE INDEX "Admins_phone_number_key" ON "Admins"("phone_number");
 CREATE UNIQUE INDEX "Clients_phone_number_key" ON "Clients"("phone_number");
 
 -- CreateIndex
+CREATE UNIQUE INDEX "Apartments_client_id_name_key" ON "Apartments"("client_id", "name");
+
+-- CreateIndex
 CREATE UNIQUE INDEX "Location_apartment_id_key" ON "Location"("apartment_id");
 
 -- CreateIndex
 CREATE INDEX "_AmentiesToApartments_B_index" ON "_AmentiesToApartments"("B");
 
 -- AddForeignKey
-ALTER TABLE "Apartments" ADD CONSTRAINT "Apartments_client_id_fkey" FOREIGN KEY ("client_id") REFERENCES "Clients"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "Apartments" ADD CONSTRAINT "Apartments_client_id_fkey" FOREIGN KEY ("client_id") REFERENCES "Clients"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "Apartments" ADD CONSTRAINT "Apartments_category_id_fkey" FOREIGN KEY ("category_id") REFERENCES "Category"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "Apartments" ADD CONSTRAINT "Apartments_category_id_fkey" FOREIGN KEY ("category_id") REFERENCES "Category"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "Images" ADD CONSTRAINT "Images_apartment_id_fkey" FOREIGN KEY ("apartment_id") REFERENCES "Apartments"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "Images" ADD CONSTRAINT "Images_apartment_id_fkey" FOREIGN KEY ("apartment_id") REFERENCES "Apartments"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "District" ADD CONSTRAINT "District_city_id_fkey" FOREIGN KEY ("city_id") REFERENCES "Cities"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "District" ADD CONSTRAINT "District_city_id_fkey" FOREIGN KEY ("city_id") REFERENCES "Cities"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "Location" ADD CONSTRAINT "Location_apartment_id_fkey" FOREIGN KEY ("apartment_id") REFERENCES "Apartments"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "Location" ADD CONSTRAINT "Location_apartment_id_fkey" FOREIGN KEY ("apartment_id") REFERENCES "Apartments"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "Location" ADD CONSTRAINT "Location_district_id_fkey" FOREIGN KEY ("district_id") REFERENCES "District"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "Location" ADD CONSTRAINT "Location_district_id_fkey" FOREIGN KEY ("district_id") REFERENCES "District"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "Favorites" ADD CONSTRAINT "Favorites_apartment_id_fkey" FOREIGN KEY ("apartment_id") REFERENCES "Apartments"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "Favorites" ADD CONSTRAINT "Favorites_apartment_id_fkey" FOREIGN KEY ("apartment_id") REFERENCES "Apartments"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
-ALTER TABLE "Favorites" ADD CONSTRAINT "Favorites_client_id_fkey" FOREIGN KEY ("client_id") REFERENCES "Clients"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+ALTER TABLE "Favorites" ADD CONSTRAINT "Favorites_client_id_fkey" FOREIGN KEY ("client_id") REFERENCES "Clients"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "_AmentiesToApartments" ADD CONSTRAINT "_AmentiesToApartments_A_fkey" FOREIGN KEY ("A") REFERENCES "Amenties"("id") ON DELETE CASCADE ON UPDATE CASCADE;

@@ -23,13 +23,13 @@ enum Status {
 }
 
 model Admins {
-  id           Int      @id @default(autoincrement())
-  first_name   String
-  last_name    String
-  phone_number String   @unique
-  is_admin     Boolean  @default(false)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @default(now())
+  id             Int      @id @default(autoincrement())
+  first_name     String
+  last_name      String
+  phone_number   String   @unique
+  is_super_admin Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @default(now())
 }
 
 model Clients {
@@ -56,9 +56,10 @@ model Apartments {
   status      Status      @default(active)
   price       Float
   client_id   Int
-  client      Clients     @relation(fields: [client_id], references: [id])
+  client      Clients     @relation(fields: [client_id], references: [id], onDelete: Cascade)
   category_id Int
-  category    Category    @relation(fields: [category_id], references: [id])
+  category    Category    @relation(fields: [category_id], references: [id], onDelete: Cascade)
+  @@unique([client_id, name])
   location    Location[]
   images      Images[]
   amenties    Amenties[]
@@ -72,7 +73,7 @@ model Images {
   image_url    String
   is_main      Boolean    @default(false)
   apartment_id Int
-  apartment    Apartments @relation(fields: [apartment_id], references: [id])
+  apartment    Apartments @relation(fields: [apartment_id], references: [id], onDelete: Cascade)
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @default(now())
 }
@@ -97,7 +98,7 @@ model District {
   id        Int        @id @default(autoincrement())
   name      String
   city_id   Int
-  city      Cities     @relation(fields: [city_id], references: [id])
+  city      Cities     @relation(fields: [city_id], references: [id], onDelete: Cascade)
   location  Location[]
   createdAt DateTime   @default(now())
   updatedAt DateTime   @default(now())
@@ -109,9 +110,9 @@ model Location {
   longitude    String
   latitude     String
   apartment_id Int        @unique
-  apartment    Apartments @relation(fields: [apartment_id], references: [id])
+  apartment    Apartments @relation(fields: [apartment_id], references: [id], onDelete: Cascade)
   district_id  Int
-  district     District   @relation(fields: [district_id], references: [id])
+  district     District   @relation(fields: [district_id], references: [id], onDelete: Cascade)
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @default(now())
 }
@@ -127,9 +128,9 @@ model Amenties {
 model Favorites {
   id           Int        @id @default(autoincrement())
   apartment_id Int
-  apartment    Apartments @relation(fields: [apartment_id], references: [id])
+  apartment    Apartments @relation(fields: [apartment_id], references: [id], onDelete: Cascade)
   client_id    Int
-  client       Clients    @relation(fields: [client_id], references: [id])
+  client       Clients    @relation(fields: [client_id], references: [id], onDelete: Cascade)
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @default(now())
 }
