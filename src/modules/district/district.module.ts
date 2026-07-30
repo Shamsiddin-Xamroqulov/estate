@@ -4,6 +4,6 @@ import { DistrictController } from './district.controller';
 
 @Module({
   providers: [DistrictService],
-  controllers: [DistrictController]
+  controllers: [DistrictController],
 })
 export class DistrictModule {}

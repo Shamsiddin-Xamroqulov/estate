@@ -12,7 +12,9 @@ export class CreateLocationDto {
   @IsNotEmpty({ message: 'Address is required' })
   address: string;
 
-  @IsLongitude({ message: 'Longitude must be a valid coordinate (-180 to 180)' })
+  @IsLongitude({
+    message: 'Longitude must be a valid coordinate (-180 to 180)',
+  })
   longitude: string;
 
   @IsLatitude({ message: 'Latitude must be a valid coordinate (-90 to 90)' })

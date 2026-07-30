@@ -8,6 +8,6 @@ export class CreateDistrictDto {
   })
   name: string;
   @IsInt({ message: 'City id must be an integer' })
-  @Min(1, { message: 'City id must be greater than 0'})
+  @Min(1, { message: 'City id must be greater than 0' })
   city_id: number;
 }

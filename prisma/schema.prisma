@@ -1,8 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -27,23 +22,24 @@ model Admins {
   first_name     String
   last_name      String
   phone_number   String   @unique
+  password_hash  String
   is_super_admin Boolean  @default(false)
   createdAt      DateTime @default(now())
-  updatedAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 }
 
 model Clients {
-  id           Int          @id @default(autoincrement())
-  first_name   String
-  last_name    String
-  phone_number String       @unique
-  language     Language     @default(uz)
-  otp          Int
-  otp_time     DateTime
-  apartments   Apartments[]
-  favorites    Favorites[]
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @default(now())
+  id          Int          @id @default(autoincrement())
+  first_name  String
+  last_name   String
+  phone_number String      @unique
+  language    Language     @default(uz)
+  otp_hash    String?
+  otp_expires DateTime?
+  apartments  Apartments[]
+  favorites   Favorites[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
 }
 
 model Apartments {
@@ -58,14 +54,18 @@ model Apartments {
   client_id   Int
   client      Clients     @relation(fields: [client_id], references: [id], onDelete: Cascade)
   category_id Int
-  category    Category    @relation(fields: [category_id], references: [id], onDelete: Cascade)
-  @@unique([client_id, name])
-  location    Location[]
+  category    Category    @relation(fields: [category_id], references: [id], onDelete: Restrict)
+  location    Location?
   images      Images[]
-  amenties    Amenties[]
+  amenities   Amenities[]
   favorites   Favorites[]
   createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@unique([client_id, name])
+  @@index([client_id])
+  @@index([category_id])
+  @@index([status])
 }
 
 model Images {
@@ -75,23 +75,25 @@ model Images {
   apartment_id Int
   apartment    Apartments @relation(fields: [apartment_id], references: [id], onDelete: Cascade)
   createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@index([apartment_id])
 }
 
 model Category {
-  id        Int          @id @default(autoincrement())
-  name      String
-  apartment Apartments[]
-  createdAt DateTime     @default(now())
-  updatedAt DateTime     @default(now())
+  id         Int          @id @default(autoincrement())
+  name       String       @unique
+  apartments Apartments[]
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
 }
 
 model Cities {
   id        Int        @id @default(autoincrement())
-  name      String
-  district  District[]
+  name      String     @unique
+  districts District[]
   createdAt DateTime   @default(now())
-  updatedAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
 }
 
 model District {
@@ -99,9 +101,12 @@ model District {
   name      String
   city_id   Int
   city      Cities     @relation(fields: [city_id], references: [id], onDelete: Cascade)
-  location  Location[]
+  locations Location[]
   createdAt DateTime   @default(now())
-  updatedAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  @@unique([city_id, name])
+  @@index([city_id])
 }
 
 model Location {
@@ -112,17 +117,19 @@ model Location {
   apartment_id Int        @unique
   apartment    Apartments @relation(fields: [apartment_id], references: [id], onDelete: Cascade)
   district_id  Int
-  district     District   @relation(fields: [district_id], references: [id], onDelete: Cascade)
+  district     District   @relation(fields: [district_id], references: [id], onDelete: Restrict)
   createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@index([district_id])
 }
 
-model Amenties {
-  id        Int          @id @default(autoincrement())
-  name      String
-  apartment Apartments[]
-  createdAt DateTime     @default(now())
-  updatedAt DateTime     @default(now())
+model Amenities {
+  id         Int          @id @default(autoincrement())
+  name       String       @unique
+  apartments Apartments[]
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
 }
 
 model Favorites {
@@ -132,5 +139,9 @@ model Favorites {
   client_id    Int
   client       Clients    @relation(fields: [client_id], references: [id], onDelete: Cascade)
   createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@unique([client_id, apartment_id])
+  @@index([client_id])
+  @@index([apartment_id])
 }

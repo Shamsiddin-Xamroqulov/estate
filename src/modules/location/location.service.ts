@@ -3,68 +3,92 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import {
+  paginate,
+  PaginationQueryDto,
+  toPaginatedResult,
+} from 'src/common/dto/pagination.dto';
 import { PrismaService } from 'src/providers/prisma/prisma.service';
 import { CreateLocationDto } from './dto/create-location.dto';
 import { UpdateLocationDto } from './dto/update-location.dto';
 
 @Injectable()
 export class LocationService {
-  constructor(private readonly prismaService: PrismaService) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   async create(dto: CreateLocationDto) {
-    const exist = await this.prismaService.location.findUnique({
+    const apartment = await this.prisma.apartments.findUnique({
+      where: { id: dto.apartment_id },
+    });
+    if (!apartment) throw new NotFoundException('Apartment not found');
+
+    const district = await this.prisma.district.findUnique({
+      where: { id: dto.district_id },
+    });
+    if (!district) throw new NotFoundException('District not found');
+
+    const exist = await this.prisma.location.findUnique({
       where: { apartment_id: dto.apartment_id },
     });
-    if (exist) throw new ConflictException('Location already exist');
-    const location = await this.prismaService.location.create({ data: dto });
-    return location;
+    if (exist)
+      throw new ConflictException('Location already exists for this apartment');
+
+    return this.prisma.location.create({ data: dto });
   }
 
-  async findAll() {
-    return this.prismaService.location.findMany({
-      include: { apartment: true, district: true },
-    });
+  async findAll(query: PaginationQueryDto) {
+    const { skip, take, page, limit } = paginate(query.page, query.limit);
+    const [data, total] = await this.prisma.$transaction([
+      this.prisma.location.findMany({
+        skip,
+        take,
+        include: { apartment: true, district: true },
+        orderBy: { id: 'desc' },
+      }),
+      this.prisma.location.count(),
+    ]);
+    return toPaginatedResult(data, total, page, limit);
   }
 
   async findOne(id: number) {
-    const location = await this.prismaService.location.findUnique({
+    const location = await this.prisma.location.findUnique({
       where: { id },
-      include: { apartment: true, district: true },
+      include: { apartment: true, district: { include: { city: true } } },
     });
     if (!location) throw new NotFoundException('Location not found');
     return location;
   }
 
   async findByDistrict(districtId: number) {
-    const district = await this.prismaService.district.findUnique({
+    const district = await this.prisma.district.findUnique({
       where: { id: districtId },
     });
     if (!district) throw new NotFoundException('District not found');
-    return this.prismaService.location.findMany({
+    return this.prisma.location.findMany({
       where: { district_id: districtId },
-      include: { district: true },
+      include: { district: true, apartment: true },
     });
   }
 
   async findByApartment(apartmentId: number) {
-    const apartment = await this.prismaService.apartments.findUnique({
+    const apartment = await this.prisma.apartments.findUnique({
       where: { id: apartmentId },
     });
     if (!apartment) throw new NotFoundException('Apartment not found');
-    return this.prismaService.location.findMany({
+    return this.prisma.location.findUnique({
       where: { apartment_id: apartmentId },
-      include: { apartment: true },
+      include: { apartment: true, district: true },
     });
   }
 
   async update(id: number, dto: UpdateLocationDto) {
     await this.findOne(id);
-    return this.prismaService.location.update({ where: { id }, data: dto });
+    return this.prisma.location.update({ where: { id }, data: dto });
   }
 
   async remove(id: number) {
     await this.findOne(id);
-    await this.prismaService.location.delete({ where: { id } });
+    await this.prisma.location.delete({ where: { id } });
     return { message: `Location with id ${id} successfully deleted` };
   }
 }
